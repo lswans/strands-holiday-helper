@@ -15,7 +15,21 @@ subscription.
 3. Set a budget alert, for example $10:
    [create a budget](https://docs.aws.amazon.com/cost-management/latest/userguide/budgets-create.html).
 
-## 2. Check Amazon Ergo
+## 2. Create the deployment role
+
+The attendee stack cannot create its own CloudFormation service role. CloudFormation needs that
+role before it reads the template. Deploy `infra/bootstrap.yaml` once per account:
+
+1. Open **CloudFormation** and create a stack from `infra/bootstrap.yaml`.
+2. Use your IAM administrator credentials. If **Automatic permissions** fails with a Role Manager
+   error, choose **Create new role** and follow the prompt. For a disposable test account, the role
+   needs permission to create the workshop resources.
+3. Name the stack `holiday-helper-bootstrap` and accept the named IAM capability.
+4. Copy the `ServiceRoleArn` output. Use it as the service role when you deploy the attendee stack.
+
+Delete this bootstrap stack only after every attendee stack is gone.
+
+## 3. Check Amazon Ergo
 
 1. Sign in to the [AWS console](https://console.aws.amazon.com) as the user from step 1. Set the
    region to **US East (N. Virginia)**, `us-east-1`.
@@ -37,7 +51,7 @@ If Ergo does not answer:
 | Operation not allowed or verification | Open an AWS Support case. Account verification can take time. |
 | throttling or "Too many tokens" | Check **Service Quotas > Amazon Bedrock > Cross-region model inference tokens per minute for Amazon Ergo 1.0**. A value of 0 blocks every call; request an increase, or deploy with another model such as `us.anthropic.claude-haiku-5-5`. |
 
-## 3. Check your email
+## 4. Check your email
 
 The stack sends a temporary password to the email you enter. Pick an address you can open on the
 day, on your laptop or phone.

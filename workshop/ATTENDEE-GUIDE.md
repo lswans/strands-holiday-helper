@@ -22,7 +22,19 @@ git clone https://github.com/lswans/career-coach-aws.git
 cd career-coach-aws
 ```
 
-### 2. Start CloudFormation
+### 2. Create the deployment role
+
+CloudFormation needs a service role before it can create the attendee stack. Deploy
+`infra/bootstrap.yaml` once in the account:
+
+1. Open **CloudFormation > Create stack > With new resources (standard)**.
+2. Upload `infra/bootstrap.yaml`.
+3. Name it `holiday-helper-bootstrap` and submit with your IAM administrator credentials. Accept
+   the named IAM capability. If **Automatic permissions** fails with a Role Manager error, choose
+   **Create new role** and follow the prompt.
+4. Copy the `ServiceRoleArn` output.
+
+### 3. Start CloudFormation
 
 1. Sign in to the [AWS console](https://console.aws.amazon.com) as the user from the prework.
 2. Set the region to **US East (N. Virginia)**, `us-east-1`.
@@ -34,7 +46,9 @@ cd career-coach-aws
    - **Image URI**: leave the default published image
    - **Bedrock model**: leave the default inference profile
    - **Tavily API key**: optional; leave empty to use keyless public search
-6. On the review page, accept that CloudFormation might create IAM resources, then submit.
+6. On **Configure stack options > Permissions**, choose **Use existing role** and select the
+   bootstrap role.
+7. On the review page, accept that CloudFormation might create IAM resources, then submit.
 
 The stack enters `CREATE_IN_PROGRESS`. Keep this tab open. It takes about 20 minutes, mostly
 CloudFront. Continue with the first discussion while it builds.
@@ -82,12 +96,12 @@ public product search through the app's safe adapter.
 
 ## 25-40 min: sign in and add your people
 
-### 3. Open the app
+### 4. Open the app
 
 When the stack shows `CREATE_COMPLETE`, open **Outputs > HelperUrl**. Check the email for the
 temporary password. Sign in and choose a new password.
 
-### 4. Add one to five people
+### 5. Add one to five people
 
 Choose **Add your first person**. For each real person, enter:
 
@@ -203,7 +217,7 @@ Delete the stack before you leave. It removes the server, NAT gateway, CloudFron
 user pool and DynamoDB table with your recipient data. CloudFront takes the longest.
 
 In CloudFormation, select `holiday-helper`, choose **Delete**, and confirm. Wait for the stack to
-disappear.
+disappear. Then delete `holiday-helper-bootstrap` if you no longer need the deployment role.
 
 Or use the repository teardown script in CloudShell:
 

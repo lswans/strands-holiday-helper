@@ -43,15 +43,24 @@ challenge, not a built feature.
 ## Deploy to your AWS account
 
 1. Complete the [prework](workshop/PREWORK.md), including Amazon Ergo access in US East (N. Virginia).
-2. Use the published image. The attendee template's `ImageUri` default is pinned to the v2.0.0
-   image by digest. For a new release, publish a new tag and replace the URI and digest.
-3. In the CloudFormation console, create a stack from `infra/holiday-helper.yaml`. Enter your email
-   and the image URI. Accept the IAM capability and submit.
-4. When the stack reaches `CREATE_COMPLETE`, open the **HelperUrl** output. AWS emails a temporary
+2. Deploy `infra/bootstrap.yaml` once in the account. Use your IAM administrator credentials, name the
+   stack `holiday-helper-bootstrap`, and accept the named IAM capability. This creates a
+   CloudFormation service role. It cannot use the role it creates, so the first deployment must use
+   your own permissions.
+3. Copy the bootstrap stack's `ServiceRoleArn` output.
+4. In the CloudFormation console, create a stack from `infra/holiday-helper.yaml`. Enter your email
+   and keep the pinned image URI. On **Configure stack options > Permissions**, choose
+   **Use existing role** and select the bootstrap role. Accept the IAM capability and submit.
+5. When the stack reaches `CREATE_COMPLETE`, open the **HelperUrl** output. AWS emails a temporary
    password to the address you entered.
+
+The attendee template cannot create its own service role. CloudFormation needs that role before it
+reads the template, so the bootstrap stack is a required one-time step in each account. It also
+avoids the broken automatic Role Manager role in new AWS accounts.
 
 The stack uses US East (N. Virginia), US East (Ohio) or US West (Oregon). Delete it when finished:
 the EC2 server and NAT gateway are billed by the hour. The DynamoDB table is deleted with the stack.
+Delete the bootstrap stack last, after every attendee stack is gone.
 
 ## Maintainer release checklist
 
@@ -71,8 +80,9 @@ For each release:
 3. Copy the image URI and digest from the workflow summary. Set the `ImageUri` default in
    `infra/holiday-helper.yaml` to that exact URI, preferably pinned by digest. Commit and push the
    template change. The image does not contain the template, so this does not need another tag.
-4. Deploy the template into a fresh AWS account. Run the complete attendee guide, including chat,
-   real product links, and cleanup. Test each Region you advertise.
+4. Deploy `infra/bootstrap.yaml` into a fresh AWS account, then deploy the attendee template with
+   its service role. Run the complete attendee guide, including chat, real product links, and
+   cleanup. Test each Region you advertise.
 
 For repeatable sessions:
 

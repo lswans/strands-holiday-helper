@@ -1,0 +1,36 @@
+AWSTemplateFormatVersion: "2010-09-09"
+Description: >-
+  AWS Holiday Helper one-time account bootstrap. Creates the CloudFormation service role used to
+  deploy the attendee stack. Deploy this once per AWS account, then use the ServiceRoleArn output
+  as the IAM role for infra/holiday-helper.yaml. This stack must use the deployer's own IAM
+  credentials; it cannot use the role it creates.
+
+Resources:
+  CloudFormationServiceRole:
+    Type: AWS::IAM::Role
+    Properties:
+      RoleName: holiday-helper-bootstrap-role
+      Description: CloudFormation service role for the AWS Holiday Helper workshop stack.
+      AssumeRolePolicyDocument:
+        Version: "2012-10-17"
+        Statement:
+          - Effect: Allow
+            Principal:
+              Service: cloudformation.amazonaws.com
+            Action: sts:AssumeRole
+      # Workshop accounts are disposable. A production deployment should replace this with a
+      # least-privilege policy for only the resources the attendee template creates.
+      ManagedPolicyArns:
+        - !Sub "arn:${AWS::Partition}:iam::aws:policy/AdministratorAccess"
+      Tags:
+        - Key: Project
+          Value: aws-holiday-helper
+        - Key: Purpose
+          Value: CloudFormation service role for workshop deployment
+
+Outputs:
+  ServiceRoleArn:
+    Description: Select this role in the attendee stack's Permissions > Use existing role setting.
+    Value: !GetAtt CloudFormationServiceRole.Arn
+  ServiceRoleName:
+    Value: !Ref CloudFormationServiceRole

@@ -72,6 +72,12 @@ These parts cost money or hold data if they survive. Each should be gone.
 Replace `holiday-helper` with your stack name if you chose another. Empty output (`[]`) means the
 resource is gone. `bash teardown.sh --check` runs these checks without deleting.
 
+## Account bootstrap role
+
+The one-time `holiday-helper-bootstrap` stack creates the CloudFormation service role. Delete it
+only after every attendee stack in the account is gone. The attendee teardown script does not
+remove it. In CloudFormation, select `holiday-helper-bootstrap`, choose **Delete**, and wait.
+
 ## Maintainers only: the image publishing stack
 
 The `infra/publish-image.yaml` stack holds the public image attendees download. Delete it only when

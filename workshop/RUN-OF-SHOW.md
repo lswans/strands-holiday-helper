@@ -6,6 +6,7 @@ the exact clicks and commands. This page is the timing, preparation, and fallbac
 ## Maintainer preparation, at least one day early
 
 - [ ] Publish the image and pin its URI or digest in `infra/holiday-helper.yaml`.
+- [ ] Deploy `infra/bootstrap.yaml` in each attendee account and copy the role ARN.
 - [ ] Deploy the attendee stack into a fresh account. Run the whole attendee guide.
 - [ ] Confirm Ergo answers in every Region you will advertise.
 - [ ] Confirm the stack can create its EC2 instance, NAT gateway, Elastic IP, and CloudFront VPC
@@ -20,12 +21,15 @@ No attendee needs a long-term Bedrock API key. The EC2 instance uses its IAM rol
 
 ## 0-10 min: start the deployment first
 
-Have everyone clone the repository and start the CloudFormation stack before any lecture. The
-stack takes about 20 minutes. Use that wait for the first discussion.
+Have everyone clone the repository, deploy `infra/bootstrap.yaml`, and then start the attendee
+CloudFormation stack before any lecture. The stack takes about 20 minutes. Use that wait for the
+first discussion.
 
 Say: "The model is not the database. We will see where the facts and tools actually live."
 
 Watch for:
+
+- a Role Manager failure on the bootstrap stack; use **Create new role** if needed;
 
 - wrong Region;
 - an unpublished or mistyped image URI;
@@ -119,8 +123,8 @@ the hour until the stack is gone.
 bash infra/teardown.sh --stack holiday-helper --region us-east-1
 ```
 
-Ask every attendee to confirm that the stack disappeared. If they used another Region, use that
-Region in the command.
+Ask every attendee to confirm that the stack disappeared. Then delete `holiday-helper-bootstrap`
+if the account will not run another session.
 
 Close with the two ideas:
 

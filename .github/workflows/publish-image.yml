@@ -51,7 +51,7 @@ jobs:
         run: |
           docker run --rm -v "$PWD/infra:/infra:ro" "$PYTHON_IMAGE" sh -ec '
             pip install --no-cache-dir --quiet cfn-lint==1.63.0
-            cfn-lint /infra/holiday-helper.yaml /infra/publish-image.yaml'
+            cfn-lint /infra/holiday-helper.yaml /infra/publish-image.yaml /infra/bootstrap.yaml'
 
       - uses: aws-actions/configure-aws-credentials@e1253824e5c10ff9df46874f81ed3ec929e19cfd  # v6.3.0
         with:
