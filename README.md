@@ -43,24 +43,43 @@ challenge, not a built feature.
 ## Deploy to your AWS account
 
 1. Complete the [prework](workshop/PREWORK.md), including Amazon Ergo access in US East (N. Virginia).
-2. Deploy `infra/bootstrap.yaml` once in the account. Use your IAM administrator credentials, name the
-   stack `holiday-helper-bootstrap`, and accept the named IAM capability. This creates a
-   CloudFormation service role. It cannot use the role it creates, so the first deployment must use
-   your own permissions.
-3. Copy the bootstrap stack's `ServiceRoleArn` output.
-4. In the CloudFormation console, create a stack from `infra/holiday-helper.yaml`. Enter your email
-   and keep the pinned image URI. On **Configure stack options > Permissions**, choose
-   **Use existing role** and select the bootstrap role. Accept the IAM capability and submit.
-5. When the stack reaches `CREATE_COMPLETE`, open the **HelperUrl** output. AWS emails a temporary
-   password to the address you entered.
+2. Open **AWS CloudShell** (the `>_` icon in the console) in `us-east-1`. It is already signed in as
+   you. Run these commands, with your own email address:
 
-The attendee template cannot create its own service role. CloudFormation needs that role before it
-reads the template, so the bootstrap stack is a required one-time step in each account. It also
-avoids the broken automatic Role Manager role in new AWS accounts.
+   ```bash
+   curl -fsSLO https://raw.githubusercontent.com/lswans/strands-holiday-helper/main/infra/holiday-helper.yaml
+   aws cloudformation deploy \
+     --stack-name holiday-helper \
+     --template-file holiday-helper.yaml \
+     --capabilities CAPABILITY_IAM \
+     --parameter-overrides SignInEmail=you@example.com \
+     --region us-east-1
+   ```
 
-The stack uses US East (N. Virginia), US East (Ohio) or US West (Oregon). Delete it when finished:
-the EC2 server and NAT gateway are billed by the hour. The DynamoDB table is deleted with the stack.
-Delete the bootstrap stack last, after every attendee stack is gone.
+   CloudShell runs the stack with your own credentials. It does not use the console's Role Manager,
+   so no service role or bootstrap stack is needed. The same commands work from a laptop with the
+   AWS CLI signed in.
+3. Read the app URL:
+
+   ```bash
+   aws cloudformation describe-stacks \
+     --stack-name holiday-helper \
+     --region us-east-1 \
+     --query "Stacks[0].Outputs[?OutputKey=='HelperUrl'].OutputValue" \
+     --output text
+   ```
+
+4. Open the URL. AWS emails a temporary password to the address you entered. The stack creates an
+   EC2 server and NAT gateway, which are billed by the hour. Delete the stack when finished.
+
+### Console alternative
+
+The console needs a CloudFormation service role. New accounts can have a broken Role Manager
+role. For console deployments, deploy `infra/bootstrap.yaml` once per account, then select its
+`ServiceRoleArn` output under **Configure stack options > Permissions > Use existing role**. The
+bootstrap role has administrator access, so use it only in a disposable account.
+
+The stack uses US East (N. Virginia), US East (Ohio) or US West (Oregon).
 
 ## Maintainer release checklist
 

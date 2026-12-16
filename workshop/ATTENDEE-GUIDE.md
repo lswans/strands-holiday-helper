@@ -18,37 +18,44 @@ Terms used in the lab:
 ### 1. Clone the workshop repository
 
 ```bash
-git clone https://github.com/lswans/career-coach-aws.git
-cd career-coach-aws
+git clone https://github.com/lswans/strands-holiday-helper.git
+cd strands-holiday-helper
 ```
 
-### 2. Create the deployment role
-
-CloudFormation needs a service role before it can create the attendee stack. Deploy
-`infra/bootstrap.yaml` once in the account:
-
-1. Open **CloudFormation > Create stack > With new resources (standard)**.
-2. Upload `infra/bootstrap.yaml`.
-3. Name it `holiday-helper-bootstrap` and submit with your IAM administrator credentials. Accept
-   the named IAM capability. If **Automatic permissions** fails with a Role Manager error, choose
-   **Create new role** and follow the prompt.
-4. Copy the `ServiceRoleArn` output.
-
-### 3. Start CloudFormation
+### 2. Deploy from CloudShell
 
 1. Sign in to the [AWS console](https://console.aws.amazon.com) as the user from the prework.
 2. Set the region to **US East (N. Virginia)**, `us-east-1`.
-3. Open **CloudFormation > Create stack > With new resources (standard)**.
-4. Choose **Upload a template file** and upload `infra/holiday-helper.yaml`.
-5. Enter:
-   - **Stack name**: `holiday-helper`
-   - **Your email**: an address you can open now
-   - **Image URI**: leave the default published image
-   - **Bedrock model**: leave the default inference profile
-   - **Tavily API key**: optional; leave empty to use keyless public search
-6. On **Configure stack options > Permissions**, choose **Use existing role** and select the
-   bootstrap role.
-7. On the review page, accept that CloudFormation might create IAM resources, then submit.
+3. Open **AWS CloudShell** (the `>_` icon at the top of the console).
+4. Run these commands, with your own email address:
+
+```bash
+curl -fsSLO https://raw.githubusercontent.com/lswans/strands-holiday-helper/main/infra/holiday-helper.yaml
+aws cloudformation deploy \
+  --stack-name holiday-helper \
+  --template-file holiday-helper.yaml \
+  --capabilities CAPABILITY_IAM \
+  --parameter-overrides SignInEmail=you@example.com \
+  --region us-east-1
+```
+
+Every other parameter keeps its default. CloudShell deploys with your own credentials, so you do
+not choose a CloudFormation role.
+
+### 3. Get your app link
+
+When the deploy command finishes, run:
+
+```bash
+aws cloudformation describe-stacks \
+  --stack-name holiday-helper \
+  --region us-east-1 \
+  --query "Stacks[0].Outputs[?OutputKey=='HelperUrl'].OutputValue" \
+  --output text
+```
+
+If you prefer the console upload flow, see the README. New accounts need a one-time service role
+for that path.
 
 The stack enters `CREATE_IN_PROGRESS`. Keep this tab open. It takes about 20 minutes, mostly
 CloudFront. Continue with the first discussion while it builds.
@@ -217,7 +224,7 @@ Delete the stack before you leave. It removes the server, NAT gateway, CloudFron
 user pool and DynamoDB table with your recipient data. CloudFront takes the longest.
 
 In CloudFormation, select `holiday-helper`, choose **Delete**, and confirm. Wait for the stack to
-disappear. Then delete `holiday-helper-bootstrap` if you no longer need the deployment role.
+disappear.
 
 Or use the repository teardown script in CloudShell:
 

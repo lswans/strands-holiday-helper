@@ -12,7 +12,7 @@ including the DynamoDB knowledge table and all recipient data. That cannot be un
 The quick way is the script. Open AWS CloudShell in the stack's region and run:
 
 ```bash
-curl -fsSLO https://raw.githubusercontent.com/lswans/career-coach-aws/main/infra/teardown.sh
+curl -fsSLO https://raw.githubusercontent.com/lswans/strands-holiday-helper/main/infra/teardown.sh
 bash teardown.sh
 ```
 
