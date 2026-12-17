@@ -33,7 +33,6 @@ Keep the recipient records and tool registry in the exact store.
 | Get ready before the session | [workshop/PREWORK.md](workshop/PREWORK.md) |
 | Install the CLI and deploy | [workshop/DEPLOY.md](workshop/DEPLOY.md) |
 | Follow the two-hour lab | [workshop/ATTENDEE-GUIDE.md](workshop/ATTENDEE-GUIDE.md) |
-| Present the two-hour lab | [workshop/RUN-OF-SHOW.md](workshop/RUN-OF-SHOW.md) |
 | Understand the design | [docs/DESIGN.md](docs/DESIGN.md) |
 | Call the API | [docs/API.md](docs/API.md) |
 
