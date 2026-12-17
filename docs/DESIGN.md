@@ -66,17 +66,37 @@ Students can add a store by changing a declarative manifest rather than writing 
 
 ## One specialist agent per person
 
-`build_orchestrator()` loads the recipient list and creates one Strands `Agent` for each person.
-Each specialist has:
+Each person gets one long-lived Strands `Agent`, a `Shopper`, held by the app's
+`ShopperRegistry`. The first request about a person builds it; every later request, from the
+**Find gifts** button or from the chat, reuses the same agent. Each shopper has:
 
-- a system prompt containing only that person's likes, brands, stores and hints;
-- a `search_retailer` tool bound to that recipient;
+- a system prompt with only that person's likes, brands, stores and hints, plus notes it saved;
+- a running conversation, so a later request ("cheaper", "she already has one") builds on the last;
+- `search_retailer`, bound to that person, and `update_my_notes`, which rewrites the notes part of
+  its own system prompt when the user says something that should apply from now on;
 - the safe registry tools;
 - no tools that can read another recipient's profile.
 
-The orchestrator receives those agents through `Agent.as_tool()`. Its tool names are
-`shop_for_<recipient_id>`. For a question about one person it calls one specialist. For a request
-about everyone it calls each relevant specialist and combines the answers.
+After each run the notes and a compact, text-only copy of the conversation are saved beside the
+user's knowledge item (`<user>#shopper#<recipient>` in DynamoDB). A restart rebuilds the same
+agent from it. Editing a person refreshes the agent's facts and keeps its history. Removing a
+person deletes the agent and its saved memory. Requests about one person run one at a time.
+
+The orchestrator is built per chat turn. It gets one `shop_for_<recipient_id>` tool per person,
+each calling that person's shopper. (Strands' `Agent.as_tool(preserve_context=True)` keeps history
+too, but its lock belongs to each wrapper; the gift button and the chat share one shopper, so the
+tool takes the shopper's own lock.) For a question about one person it calls one specialist. For
+a request about everyone it calls each relevant specialist and combines the answers.
+
+## Dead product links
+
+Search indexes keep pages after a retailer removes the product. Before a result reaches an agent,
+`coach/links.py` fetches each candidate once. A 404 or 410, Amazon's "dogs of Amazon" page, or a
+redirect to the retailer's home or search page drops the link. Timeouts, bot checks (403, 503) and
+off-site redirects keep it, so a blocked check never empties every card. It only fetches URLs that
+already passed the HTTPS, domain and product-path checks, refuses hosts that resolve to private
+addresses, follows redirects only to product pages on the same retailer, and reads at most 64 KB.
+Set `COACH_LINK_CHECK=off` to skip it.
 
 The browser's SSE stream reports the specialist tool calls as chips. Product sources observed by
 all specialists are returned as a `sources` event.

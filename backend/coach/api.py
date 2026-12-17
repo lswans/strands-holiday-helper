@@ -28,16 +28,18 @@ from fastapi.staticfiles import StaticFiles
 from . import __version__
 from .agents import (
     RunLog,
+    ShopperRegistry,
     build_orchestrator,
     extract_gift_ideas,
+    gift_request,
     now_iso,
     recipient_tool_name,
-    run_recipient_shopper,
 )
 from .auth import AuthError, KeySource, bearer, jwks_client, verify
 from .config import Settings, get_settings
 from .knowledge import KnowledgeStore, make_store
 from .limits import DailyLimits
+from .links import LinkChecker
 from .llm import build_model, explain_model_error, model_label, model_status
 from .schemas import (
     ChatRequest,
@@ -80,6 +82,7 @@ def create_app(
     model_factory: ModelFactory | None = None,
     search: WebSearch | None = None,
     keys: KeySource | None = None,
+    link_checker: LinkChecker | None = None,
 ) -> FastAPI:
     settings = settings or get_settings()
     store = store or make_store(settings)
@@ -92,6 +95,9 @@ def create_app(
         return build_model(settings, purpose)
 
     make_model = model_factory or default_factory
+    checker = link_checker or (LinkChecker() if settings.web_search and settings.link_check else None)
+    # One long-lived shopping agent per person, shared by the gift button and the chat.
+    shoppers = ShopperRegistry(store=store, model_factory=make_model, web=search, checker=checker)
     app = FastAPI(title="AWS Holiday Helper API", version=__version__)
     app.add_middleware(
         CORSMiddleware,
@@ -211,6 +217,8 @@ def create_app(
             keep = {r.id for r in recipients}
             state.ideas = [idea for idea in state.ideas if idea.recipient_id in keep]
             await save_state(user_id, state)
+            for removed in set(old) - keep:
+                await asyncio.to_thread(shoppers.forget, user_id, removed)
             return public_state(state)
 
     @app.post("/api/users/{user_id}/ideas")
@@ -224,24 +232,20 @@ def create_app(
             raise ApiError(409, "RECIPIENTS_REQUIRED", "Add at least one person before finding gifts.")
         spend("build", user_id)
         return StreamingResponse(
-            idea_stream(user_id, state, selected),
+            idea_stream(user_id, state, selected, body.context),
             media_type="text/event-stream",
             headers=SSE_HEADERS,
         )
 
     async def idea_stream(
-        user_id: str, state: KnowledgeState, selected: list[Recipient]
+        user_id: str, state: KnowledgeState, selected: list[Recipient], context: str = ""
     ) -> AsyncIterator[str]:
         yield sse({"type": "started", "recipient_ids": [r.id for r in selected]})
 
         async def shop(recipient: Recipient) -> tuple[Recipient, list[GiftIdea], str | None]:
             try:
-                text, log = await run_recipient_shopper(
-                    recipient=recipient,
-                    integrations=state.integrations,
-                    model=make_model("chat"),
-                    web=search,
-                )
+                shopper = await asyncio.to_thread(shoppers.get, user_id, recipient)
+                text, log = await shopper.ask(gift_request(recipient, context), state.integrations)
                 found = await extract_gift_ideas(
                     extraction_model=make_model("extract"),
                     recipient=recipient,
@@ -291,12 +295,15 @@ def create_app(
         ]
         yield sse({"type": "agents", "items": roster})
         try:
-            orchestrator = build_orchestrator(
-                state=state,
-                model_factory=make_model,
-                web=search,
-                log=log,
-                messages=history,
+            orchestrator = await asyncio.to_thread(
+                lambda: build_orchestrator(
+                    state=state,
+                    user_id=user_id,
+                    registry=shoppers,
+                    model_factory=make_model,
+                    log=log,
+                    messages=history,
+                )
             )
             final = ""
             streamed = ""

@@ -15,7 +15,7 @@ import tempfile
 from pathlib import Path
 from typing import Any, Protocol
 
-from .schemas import Integration, KnowledgeState
+from .schemas import Integration, KnowledgeState, ShopperMemory
 
 DEFAULT_INTEGRATIONS: list[dict[str, Any]] = [
     {
@@ -68,6 +68,17 @@ class KnowledgeStore(Protocol):
 
     def save(self, user_id: str, state: KnowledgeState) -> None: ...
 
+    def load_shopper(self, user_id: str, recipient_id: str) -> ShopperMemory | None: ...
+
+    def save_shopper(self, user_id: str, memory: ShopperMemory) -> None: ...
+
+    def delete_shopper(self, user_id: str, recipient_id: str) -> None: ...
+
+
+def shopper_key(user_id: str, recipient_id: str) -> str:
+    """Shopper memory lives beside the user's item. '#' cannot appear in a user id."""
+    return f"{user_id}#shopper#{recipient_id}"
+
 
 class LocalKnowledgeStore:
     """One JSON file per user, written atomically. Used on a laptop and in tests."""
@@ -93,13 +104,36 @@ class LocalKnowledgeStore:
         return state
 
     def save(self, user_id: str, state: KnowledgeState) -> None:
+        self._write(self.path(user_id), state.model_dump_json(indent=2), user_id)
+
+    def shopper_path(self, user_id: str, recipient_id: str) -> Path:
+        return self.directory / f"{user_id}.shopper.{recipient_id}.json"
+
+    def load_shopper(self, user_id: str, recipient_id: str) -> ShopperMemory | None:
+        path = self.shopper_path(user_id, recipient_id)
+        if not path.exists():
+            return None
+        try:
+            return ShopperMemory.model_validate_json(path.read_text(encoding="utf-8"))
+        except (OSError, ValueError):
+            return None
+
+    def save_shopper(self, user_id: str, memory: ShopperMemory) -> None:
+        self._write(self.shopper_path(user_id, memory.recipient_id), memory.model_dump_json(), user_id)
+
+    def delete_shopper(self, user_id: str, recipient_id: str) -> None:
+        try:
+            self.shopper_path(user_id, recipient_id).unlink()
+        except FileNotFoundError:
+            pass
+
+    def _write(self, target: Path, payload: str, user_id: str) -> None:
         self.directory.mkdir(parents=True, exist_ok=True)
-        payload = state.model_dump_json(indent=2)
         fd, tmp_name = tempfile.mkstemp(prefix=f".{user_id}-", suffix=".tmp", dir=self.directory)
         try:
             with os.fdopen(fd, "w", encoding="utf-8") as handle:
                 handle.write(payload)
-            os.replace(tmp_name, self.path(user_id))
+            os.replace(tmp_name, target)
         except BaseException:
             try:
                 os.unlink(tmp_name)
@@ -138,6 +172,34 @@ class DynamoDBKnowledgeStore:
         self._client.put_item(
             TableName=self.table_name,
             Item={"user_id": {"S": user_id}, "state": {"S": state.model_dump_json()}},
+        )
+
+    def load_shopper(self, user_id: str, recipient_id: str) -> ShopperMemory | None:
+        response = self._client.get_item(
+            TableName=self.table_name,
+            Key={"user_id": {"S": shopper_key(user_id, recipient_id)}},
+            ConsistentRead=True,
+        )
+        raw = response.get("Item", {}).get("state", {}).get("S")
+        if not raw:
+            return None
+        try:
+            return ShopperMemory.model_validate_json(raw)
+        except ValueError:
+            return None
+
+    def save_shopper(self, user_id: str, memory: ShopperMemory) -> None:
+        self._client.put_item(
+            TableName=self.table_name,
+            Item={
+                "user_id": {"S": shopper_key(user_id, memory.recipient_id)},
+                "state": {"S": memory.model_dump_json()},
+            },
+        )
+
+    def delete_shopper(self, user_id: str, recipient_id: str) -> None:
+        self._client.delete_item(
+            TableName=self.table_name, Key={"user_id": {"S": shopper_key(user_id, recipient_id)}}
         )
 
 

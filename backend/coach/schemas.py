@@ -110,6 +110,20 @@ class KnowledgeState(BaseModel):
     integrations: list[Integration] = Field(default_factory=list, max_length=20)
 
 
+class ShopperMemory(BaseModel):
+    """What one person's shopping agent keeps between requests.
+
+    `notes` are instructions the agent wrote for itself with update_my_notes; they are added to
+    its system prompt. `messages` is a compact, text-only copy of its recent conversation, used to
+    rebuild the agent after a server restart.
+    """
+
+    recipient_id: str = Field(pattern=RECIPIENT_ID.pattern)
+    notes: str = Field(default="", max_length=1500)
+    messages: list[dict[str, Any]] = Field(default_factory=list, max_length=40)
+    updated_at: str = ""
+
+
 class GiftSuggestion(BaseModel):
     source_index: int = Field(ge=0, le=99)
     title: str = Field(default="", max_length=160)
@@ -128,6 +142,7 @@ class ChatRequest(BaseModel):
 
 class IdeasRequest(BaseModel):
     recipient_id: str | None = None
+    context: str = Field(default="", max_length=1000)
 
 
 def public_state(state: KnowledgeState) -> dict[str, Any]:

@@ -48,6 +48,7 @@ class Settings:
     allowed_origins: tuple[str, ...] = tuple(DEFAULT_ORIGINS.split(","))
     web_search: bool = True  # COACH_WEB_SEARCH=off keeps every query on this laptop
     tavily_api_key: str | None = None  # optional: use Tavily instead of the keyless default
+    link_check: bool = True  # COACH_LINK_CHECK=off skips the dead-product-link check
     # Hosted mode (the CloudFormation stack). Unset, the API stays a single-user local app.
     auth: str = "none"  # "none" or "cognito"
     cognito_pool_id: str | None = None
@@ -80,6 +81,9 @@ def get_settings() -> Settings:
     web_search = env("COACH_WEB_SEARCH", "on").strip().lower()
     if web_search not in {"on", "off"}:
         raise ValueError(f"COACH_WEB_SEARCH must be 'on' or 'off', got {web_search!r}")
+    link_check = env("COACH_LINK_CHECK", "on").strip().lower()
+    if link_check not in {"on", "off"}:
+        raise ValueError(f"COACH_LINK_CHECK must be 'on' or 'off', got {link_check!r}")
     auth = env("COACH_AUTH", "none").strip().lower() or "none"
     if auth not in {"none", "cognito"}:
         raise ValueError(f"COACH_AUTH must be 'none' or 'cognito', got {auth!r}")
@@ -107,5 +111,6 @@ def get_settings() -> Settings:
         data_dir=Path(env("COACH_DATA_DIR", str(BACKEND_DIR / "data"))),
         allowed_origins=origins,
         web_search=web_search == "on",
+        link_check=link_check == "on",
         tavily_api_key=(env("TAVILY_API_KEY") or "").strip() or None,
     )

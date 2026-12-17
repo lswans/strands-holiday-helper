@@ -304,7 +304,7 @@ Resources:
                   - !Sub "arn:${AWS::Partition}:bedrock:*::foundation-model/*"
               - Sid: UseThisStacksKnowledgeOnly
                 Effect: Allow
-                Action: [dynamodb:GetItem, dynamodb:PutItem]
+                Action: [dynamodb:GetItem, dynamodb:PutItem, dynamodb:DeleteItem]
                 Resource: !GetAtt KnowledgeTable.Arn
 
   HelperInstanceProfile:

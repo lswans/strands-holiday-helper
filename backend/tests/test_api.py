@@ -139,7 +139,7 @@ def test_chat_routes_to_the_named_persons_agent_and_returns_sources(client, chat
     saved = save_people(client, [PEOPLE[0]]).json()["recipients"]
     maya_id = saved[0]["id"]
     chat_model.turns = [
-        {"tool": f"shop_for_{maya_id.replace('-', '_')}", "input": {"input": "Find Maya a pottery gift"}},
+        {"tool": f"shop_for_{maya_id.replace('-', '_')}", "input": {"request": "Find Maya a pottery gift"}},
         {"tool": "search_retailer", "input": {"retailer": "etsy", "query": "pottery"}},
         {"text": "A handmade speckled mug fits Maya."},
         {"text": "Maya would like a handmade speckled mug from Etsy."},
@@ -180,3 +180,18 @@ def test_cors_preflight_allows_local_ui_and_private_network(client):
         "Origin": "https://evil.example", "Access-Control-Request-Method": "GET",
     })
     assert blocked.status_code == 400
+
+def test_gift_button_and_chat_share_one_long_lived_agent(client, chat_model):
+    saved = save_people(client, [PEOPLE[0]]).json()["recipients"]
+    maya_tool = f"shop_for_{saved[0]['id'].replace('-', '_')}"
+    chat_model.turns = [{"text": "First batch of ideas."}]
+    client.post("/api/users/local-user/ideas", json={"recipient_id": saved[0]["id"]})
+    chat_model.turns = [
+        {"tool": maya_tool, "input": {"request": "Something cheaper, under $20"}},
+        {"text": "Cheaper ideas."},
+        {"text": "Here are cheaper ideas for Maya."},
+    ]
+    client.post("/api/users/local-user/chat", json={"message": "Cheaper for Maya", "session_id": "s2"})
+    specialist_call = chat_model.calls[2]  # the shopper's turn inside the chat
+    seen = json.dumps(specialist_call["messages"])
+    assert "First batch of ideas." in seen and "under $20" in seen
