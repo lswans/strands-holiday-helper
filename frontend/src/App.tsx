@@ -3,6 +3,7 @@ import { configureAuth, signOut } from './api/auth';
 import { getKnowledge, getMe, isNormalizedError } from './api/client';
 import type { Health, Knowledge } from './api/types';
 import { Header } from './components/Header';
+import { WinterScene } from './components/WinterScene';
 import { clearUser, loadUser, saveUser, type StoredUser } from './lib/storage';
 import { HolidayHelper } from './views/HolidayHelper';
 import { SetupPeople } from './views/SetupPeople';
@@ -147,6 +148,7 @@ export function App() {
 
   return (
     <>
+      <WinterScene />
       <Header
         onHealth={onHealth}
         onOpenPeople={user && knowledge ? () => setView({ name: 'setup' }) : undefined}

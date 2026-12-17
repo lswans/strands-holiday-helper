@@ -519,3 +519,86 @@ textarea {
     transition: none !important;
   }
 }
+/* Winter backdrop: fixed behind all content, never catches clicks. */
+.winter-scene {
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.winter-land {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  width: 100%;
+  height: min(34vh, 320px);
+}
+
+.winter-snow {
+  position: absolute;
+  inset: 0;
+}
+
+.winter-flake {
+  position: absolute;
+  top: -12px;
+  border-radius: 50%;
+  background: #ffffff;
+  box-shadow: 0 0 4px rgba(120, 170, 205, 0.55);
+  animation-name: winter-fall;
+  animation-timing-function: linear;
+  animation-iteration-count: infinite;
+  will-change: transform;
+}
+
+@keyframes winter-fall {
+  from {
+    transform: translate3d(0, 0, 0);
+  }
+  to {
+    transform: translate3d(var(--drift, 0px), 105vh, 0);
+  }
+}
+
+.winter-sway {
+  transform-box: fill-box;
+  transform-origin: 50% 100%;
+  animation: winter-sway 7s ease-in-out infinite alternate;
+}
+
+@keyframes winter-sway {
+  from {
+    transform: rotate(-1.2deg);
+  }
+  to {
+    transform: rotate(1.2deg);
+  }
+}
+
+.winter-scarf {
+  transform-box: fill-box;
+  transform-origin: 50% 0%;
+  animation: winter-sway 3.5s ease-in-out infinite alternate;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .winter-flake,
+  .winter-sway,
+  .winter-scarf {
+    animation: none;
+  }
+
+  .winter-flake {
+    top: auto;
+    bottom: calc(var(--rest, 40) * 1vh);
+  }
+}
+
+@media print {
+  .winter-scene {
+    display: none;
+  }
+}
