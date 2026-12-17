@@ -17,8 +17,9 @@ subscription.
 
 ## 2. Check Git and the AWS CLI
 
-Install Git and AWS CLI v2 before the workshop. Clone the repository, sign in, and confirm your
-account:
+Install Git and AWS CLI 2.32.0 or later before the workshop. Follow steps 1 to 3 of
+[DEPLOY.md](DEPLOY.md) for install commands on macOS, Windows and Linux. Then clone the
+repository, sign in, and confirm your account:
 
 ```bash
 git clone https://github.com/lswans/strands-holiday-helper.git

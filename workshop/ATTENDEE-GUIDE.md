@@ -24,6 +24,9 @@ cd strands-holiday-helper
 
 ### 2. Sign in with the AWS CLI
 
+Need to install the AWS CLI first? Use [DEPLOY.md](DEPLOY.md), which also has these commands as
+single lines for Windows.
+
 From the cloned repository, sign in using your normal AWS CLI method. New accounts can use
 `aws login`. Confirm the account number before deploying:
 

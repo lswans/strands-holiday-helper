@@ -31,6 +31,7 @@ Keep the recipient records and tool registry in the exact store.
 | You want to | Read |
 |---|---|
 | Get ready before the session | [workshop/PREWORK.md](workshop/PREWORK.md) |
+| Install the CLI and deploy | [workshop/DEPLOY.md](workshop/DEPLOY.md) |
 | Follow the two-hour lab | [workshop/ATTENDEE-GUIDE.md](workshop/ATTENDEE-GUIDE.md) |
 | Present the two-hour lab | [workshop/RUN-OF-SHOW.md](workshop/RUN-OF-SHOW.md) |
 | Understand the design | [docs/DESIGN.md](docs/DESIGN.md) |
@@ -41,6 +42,9 @@ and how Strands agents call other agents as tools. Restock notifications are an 
 challenge, not a built feature.
 
 ## Deploy to your AWS account
+
+Step-by-step instructions, including AWS CLI install, are in
+[workshop/DEPLOY.md](workshop/DEPLOY.md). The short version:
 
 1. Complete the [prework](workshop/PREWORK.md), including Amazon Ergo access in US East (N. Virginia).
 2. Clone the repository and open it in a terminal. Sign in with the AWS CLI using your normal
