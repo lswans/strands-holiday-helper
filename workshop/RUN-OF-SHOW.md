@@ -6,7 +6,7 @@ the exact clicks and commands. This page is the timing, preparation, and fallbac
 ## Maintainer preparation, at least one day early
 
 - [ ] Publish the image and pin its URI or digest in `infra/holiday-helper.yaml`.
-- [ ] Confirm the CloudShell deploy command works in a fresh account.
+- [ ] Confirm the local AWS CLI deploy command works in a fresh account.
 - [ ] Deploy the attendee stack into a fresh account. Run the whole attendee guide.
 - [ ] Confirm Ergo answers in every Region you will advertise.
 - [ ] Confirm the stack can create its EC2 instance, NAT gateway, Elastic IP, and CloudFront VPC
@@ -21,14 +21,14 @@ No attendee needs a long-term Bedrock API key. The EC2 instance uses its IAM rol
 
 ## 0-10 min: start the deployment first
 
-Have everyone open CloudShell and run the deploy command from the attendee guide before any
-lecture. The stack takes about 20 minutes. Use that wait for the first discussion.
+Have everyone run the deploy command from the cloned repository before any lecture. The stack takes
+about 20 minutes. Use that wait for the first discussion.
 
 Say: "The model is not the database. We will see where the facts and tools actually live."
 
 Watch for:
 
-- attendees using the console upload flow instead of CloudShell; it needs a service role;
+- an AWS CLI signed into the wrong account or Region;
 
 - wrong Region;
 - an unpublished or mistyped image URI;

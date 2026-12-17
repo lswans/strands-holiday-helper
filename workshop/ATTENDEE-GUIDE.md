@@ -22,27 +22,36 @@ git clone https://github.com/lswans/strands-holiday-helper.git
 cd strands-holiday-helper
 ```
 
-### 2. Deploy from CloudShell
+### 2. Sign in with the AWS CLI
 
-1. Sign in to the [AWS console](https://console.aws.amazon.com) as the user from the prework.
-2. Set the region to **US East (N. Virginia)**, `us-east-1`.
-3. Open **AWS CloudShell** (the `>_` icon at the top of the console).
-4. Run these commands, with your own email address:
+From the cloned repository, sign in using your normal AWS CLI method. New accounts can use
+`aws login`. Confirm the account number before deploying:
 
 ```bash
-curl -fsSLO https://raw.githubusercontent.com/lswans/strands-holiday-helper/main/infra/holiday-helper.yaml
+aws login
+aws sts get-caller-identity
+```
+
+You need administrator access because the stack creates IAM, network, compute, database, sign-in,
+and CloudFront resources.
+
+### 3. Deploy the CloudFormation template
+
+Run one command with your own email address:
+
+```bash
 aws cloudformation deploy \
   --stack-name holiday-helper \
-  --template-file holiday-helper.yaml \
+  --template-file infra/holiday-helper.yaml \
   --capabilities CAPABILITY_IAM \
   --parameter-overrides SignInEmail=you@example.com \
   --region us-east-1
 ```
 
-Every other parameter keeps its default. CloudShell deploys with your own credentials, so you do
-not choose a CloudFormation role.
+Every other parameter keeps its default. The CLI uses your own credentials and bypasses the
+console's Role Manager. No service role or bootstrap stack is needed.
 
-### 3. Get your app link
+### 4. Get your app link
 
 When the deploy command finishes, run:
 
@@ -103,12 +112,12 @@ public product search through the app's safe adapter.
 
 ## 25-40 min: sign in and add your people
 
-### 4. Open the app
+### 5. Open the app
 
 When the stack shows `CREATE_COMPLETE`, open **Outputs > HelperUrl**. Check the email for the
 temporary password. Sign in and choose a new password.
 
-### 5. Add one to five people
+### 6. Add one to five people
 
 Choose **Add your first person**. For each real person, enter:
 
@@ -226,7 +235,7 @@ user pool and DynamoDB table with your recipient data. CloudFront takes the long
 In CloudFormation, select `holiday-helper`, choose **Delete**, and confirm. Wait for the stack to
 disappear.
 
-Or use the repository teardown script in CloudShell:
+Or use the repository teardown script from the cloned repository:
 
 ```bash
 bash infra/teardown.sh --stack holiday-helper --region us-east-1

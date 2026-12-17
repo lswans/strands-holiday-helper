@@ -114,8 +114,8 @@ the URL, retailer and source title come from the search result.
 ## Hosted security
 
 - The browser signs in through the stack's Cognito user pool. There is no public sign-up.
-- A one-time bootstrap stack creates the CloudFormation service role. The attendee stack uses that
-  role explicitly instead of relying on account-level Role Manager defaults.
+- The workshop deploys with `aws cloudformation deploy`, using the attendee's signed-in CLI
+  permissions. This avoids the console's account-level Role Manager path.
 - Every user route verifies the access token's signature, issuer, expiry, token use and app client.
   The user id comes from the token, never from a request body.
 - CloudFront is the only public entry point. The EC2 instance has no public IP.

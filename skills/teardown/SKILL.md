@@ -9,15 +9,19 @@ The workshop stack (`infra/holiday-helper.yaml`) creates a server and NAT gatewa
 the hour, so delete it when the workshop is over. Deleting the stack removes everything it created,
 including the DynamoDB knowledge table and all recipient data. That cannot be undone.
 
-The quick way is the script. Open AWS CloudShell in the stack's region and run:
+The quick way is the script from the cloned repository:
+
+```bash
+bash infra/teardown.sh --stack holiday-helper --region us-east-1
+```
+
+It asks you to type the stack name, deletes the stack, retries once if needed, and checks for
+leftovers. You can also download and run it in AWS CloudShell:
 
 ```bash
 curl -fsSLO https://raw.githubusercontent.com/lswans/strands-holiday-helper/main/infra/teardown.sh
-bash teardown.sh
+bash teardown.sh --stack holiday-helper --region us-east-1
 ```
-
-It asks you to type the stack name (`holiday-helper` by default), deletes the stack, retries once
-if needed, and checks for leftovers.
 
 ## Rules
 
@@ -71,12 +75,6 @@ These parts cost money or hold data if they survive. Each should be gone.
 
 Replace `holiday-helper` with your stack name if you chose another. Empty output (`[]`) means the
 resource is gone. `bash teardown.sh --check` runs these checks without deleting.
-
-## Account bootstrap role
-
-The one-time `holiday-helper-bootstrap` stack creates the CloudFormation service role. Delete it
-only after every attendee stack in the account is gone. The attendee teardown script does not
-remove it. In CloudFormation, select `holiday-helper-bootstrap`, choose **Delete**, and wait.
 
 ## Maintainers only: the image publishing stack
 

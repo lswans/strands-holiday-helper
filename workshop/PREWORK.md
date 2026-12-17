@@ -15,11 +15,20 @@ subscription.
 3. Set a budget alert, for example $10:
    [create a budget](https://docs.aws.amazon.com/cost-management/latest/userguide/budgets-create.html).
 
-## 2. Check AWS CloudShell
+## 2. Check Git and the AWS CLI
 
-The workshop deploys from **AWS CloudShell**, the `>_` icon at the top of the console. Open it once
-in `us-east-1` and run `aws sts get-caller-identity`. It should show your account number. No
-CloudFormation service role or extra setup is needed for this path.
+Install Git and AWS CLI v2 before the workshop. Clone the repository, sign in, and confirm your
+account:
+
+```bash
+git clone https://github.com/lswans/strands-holiday-helper.git
+cd strands-holiday-helper
+aws login
+aws sts get-caller-identity
+```
+
+If your account uses IAM Identity Center or another sign-in flow, use that instead of `aws login`.
+You need administrator access for the workshop stack.
 
 ## 3. Check Amazon Ergo
 

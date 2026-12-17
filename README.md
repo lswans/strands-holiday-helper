@@ -43,23 +43,31 @@ challenge, not a built feature.
 ## Deploy to your AWS account
 
 1. Complete the [prework](workshop/PREWORK.md), including Amazon Ergo access in US East (N. Virginia).
-2. Open **AWS CloudShell** (the `>_` icon in the console) in `us-east-1`. It is already signed in as
-   you. Run these commands, with your own email address:
+2. Clone the repository and open it in a terminal. Sign in with the AWS CLI using your normal
+   account method, such as `aws login`. Confirm the account before deploying:
 
    ```bash
-   curl -fsSLO https://raw.githubusercontent.com/lswans/strands-holiday-helper/main/infra/holiday-helper.yaml
+   git clone https://github.com/lswans/strands-holiday-helper.git
+   cd strands-holiday-helper
+   aws login
+   aws sts get-caller-identity
+   ```
+
+3. Deploy with your email address:
+
+   ```bash
    aws cloudformation deploy \
      --stack-name holiday-helper \
-     --template-file holiday-helper.yaml \
+     --template-file infra/holiday-helper.yaml \
      --capabilities CAPABILITY_IAM \
      --parameter-overrides SignInEmail=you@example.com \
      --region us-east-1
    ```
 
-   CloudShell runs the stack with your own credentials. It does not use the console's Role Manager,
-   so no service role or bootstrap stack is needed. The same commands work from a laptop with the
-   AWS CLI signed in.
-3. Read the app URL:
+   The CLI uses your credentials directly. It bypasses the console's Role Manager, so no service
+   role or bootstrap stack is needed. Every other parameter keeps its default.
+
+4. Read the app URL:
 
    ```bash
    aws cloudformation describe-stacks \
@@ -69,17 +77,11 @@ challenge, not a built feature.
      --output text
    ```
 
-4. Open the URL. AWS emails a temporary password to the address you entered. The stack creates an
+5. Open the URL. AWS emails a temporary password to the address you entered. The stack creates an
    EC2 server and NAT gateway, which are billed by the hour. Delete the stack when finished.
 
-### Console alternative
-
-The console needs a CloudFormation service role. New accounts can have a broken Role Manager
-role. For console deployments, deploy `infra/bootstrap.yaml` once per account, then select its
-`ServiceRoleArn` output under **Configure stack options > Permissions > Use existing role**. The
-bootstrap role has administrator access, so use it only in a disposable account.
-
-The stack uses US East (N. Virginia), US East (Ohio) or US West (Oregon).
+The stack uses US East (N. Virginia), US East (Ohio) or US West (Oregon). The console upload
+flow is not the workshop path because new-account Role Manager can fail before reading the template.
 
 ## Maintainer release checklist
 
@@ -99,9 +101,9 @@ For each release:
 3. Copy the image URI and digest from the workflow summary. Set the `ImageUri` default in
    `infra/holiday-helper.yaml` to that exact URI, preferably pinned by digest. Commit and push the
    template change. The image does not contain the template, so this does not need another tag.
-4. Deploy `infra/bootstrap.yaml` into a fresh AWS account, then deploy the attendee template with
-   its service role. Run the complete attendee guide, including chat, real product links, and
-   cleanup. Test each Region you advertise.
+4. Clone the repository in a fresh AWS account, then run the attendee CLI command. Run the
+   complete attendee guide, including chat, real product links, and cleanup. Test each Region you
+   advertise.
 
 For repeatable sessions:
 
