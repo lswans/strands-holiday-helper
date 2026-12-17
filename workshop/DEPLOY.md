@@ -108,5 +108,7 @@ This deletes your gift lists too. It cannot be undone.
 | `Invalid choice: 'login'` | Update the AWS CLI to 2.32.0 or later |
 | `Unable to locate credentials` | Run step 3 again |
 | `explicit deny in a service control policy` | Use your account's home Region from step 3 |
+| `Profile default is already configured` | Answer `n`, then sign in with `aws login --profile workshop` and add `--profile workshop` to every command |
+| `Your session has expired` | Run `aws login` again; if you used `--profile`, add it to every command too |
 | `Failed to create/update the stack` | Open CloudFormation > `holiday-helper` > **Events** and read the first `CREATE_FAILED` row |
 | App says model is throttled | Request more Bedrock quota for Amazon Ergo 1.0 in **Service Quotas** |

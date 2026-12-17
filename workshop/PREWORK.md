@@ -34,7 +34,8 @@ You need administrator access for the workshop stack.
 ## 3. Check Amazon Ergo
 
 1. Sign in to the [AWS console](https://console.aws.amazon.com) as the user from step 1. Set the
-   region to **US East (N. Virginia)**, `us-east-1`.
+   region to your account's home Region: `us-east-1`, `us-east-2`, or `us-west-2`. New sign-up
+   accounts may only allow one Region; use the one the console opens in.
 2. Open **Amazon Bedrock**, then **Model catalog**, and choose **Amazon Ergo-1.0**.
 3. Open it in the playground, type `hi`, and run it. A short reply means your account is ready.
 4. Keep the region as `us-east-1`, `us-east-2`, or `us-west-2`. The app calls the US inference
@@ -73,6 +74,6 @@ day, on your laptop or phone.
 
 - [ ] You can sign in as an IAM user with administrator access, not root
 - [ ] A budget alert is set
-- [ ] Amazon Ergo-1.0 replied to `hi` in `us-east-1`
+- [ ] Amazon Ergo-1.0 replied to `hi` in your home Region
 - [ ] You can open the email address you will use for the stack
 - [ ] You have the presenter's container image URI, if the template default has not been published

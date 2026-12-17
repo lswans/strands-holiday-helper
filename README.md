@@ -68,7 +68,8 @@ Step-by-step instructions, including AWS CLI install, are in
      --region us-east-1
    ```
 
-   The CLI uses your credentials directly. It bypasses the console's Role Manager, so no service
+   Replace `us-east-1` with your account's home Region if it differs. New sign-up accounts deny
+   other Regions. The CLI uses your credentials directly. It bypasses the console's Role Manager, so no service
    role or bootstrap stack is needed. Every other parameter keeps its default.
 
 4. Read the app URL:

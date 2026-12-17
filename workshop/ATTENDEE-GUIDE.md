@@ -40,6 +40,10 @@ and CloudFront resources.
 
 ### 3. Deploy the CloudFormation template
 
+Use your account's home Region: the one shown in the console's top-right corner. Replace
+`us-east-1` in every command below with it (`us-east-2` or `us-west-2`). New sign-up accounts deny
+other Regions with an `explicit deny in a service control policy` error.
+
 Run one command with your own email address:
 
 ```bash
@@ -248,7 +252,9 @@ bash infra/teardown.sh --stack holiday-helper --region us-east-1
 
 | Symptom | What to do |
 |---|---|
-| Stack says "Deploy in US East..." | Switch the console to `us-east-1`, `us-east-2` or `us-west-2`. |
+| Stack says "Deploy in US East..." | Use `us-east-1`, `us-east-2` or `us-west-2` in the command. |
+| `explicit deny in a service control policy` | Use your account's home Region in every command. |
+| `Your session has expired` | Run `aws login` again, with the same `--profile` if you used one. |
 | Server signal timed out | Check **Image URI**. The presenter must publish the image before the stack can start. |
 | No password email | Check spam, then verify the email parameter. |
 | Model access error | Revisit the prework. The app shows the specific Bedrock fix. |
