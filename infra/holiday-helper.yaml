@@ -33,7 +33,7 @@ Parameters:
   ImageUri:
     Type: String
     # Pinned by digest so the image cannot change under a deployed workshop.
-    Default: public.ecr.aws/e7p7k5g6/holiday-helper@sha256:09748b6ddc4c05872308dbba1685d61a3d2f04ae000c95038f60f706e8023bd8
+    Default: public.ecr.aws/e7p7k5g6/holiday-helper@sha256:78c47309de304b4ab141e89ad9fbbe3701af955cf56f4d2db72aa61479b644f3
     Description: >-
       The AWS Holiday Helper image on Amazon ECR Public, pinned by digest. For a new release,
       publish a new tag and replace this with the new image URI and digest.
