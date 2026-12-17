@@ -49,7 +49,13 @@ git clone https://github.com/lswans/strands-holiday-helper.git
 cd strands-holiday-helper
 ```
 
-## 3. Sign in to AWS
+## 3. Pick your Region and sign in to AWS
+
+The commands below use `us-east-1`. Open the AWS console and look at the Region in the top-right
+corner. If it shows **US East (Ohio)** use `us-east-2`; if **US West (Oregon)** use `us-west-2`.
+Replace `us-east-1` in every command with that Region. Accounts created with AWS's new sign-up
+experience may only allow their home Region; any other Region fails with an `explicit deny in a
+service control policy` error.
 
 ```bash
 aws login --region us-east-1
@@ -101,5 +107,6 @@ This deletes your gift lists too. It cannot be undone.
 | `aws: command not found` | Reopen the terminal after installing |
 | `Invalid choice: 'login'` | Update the AWS CLI to 2.32.0 or later |
 | `Unable to locate credentials` | Run step 3 again |
+| `explicit deny in a service control policy` | Use your account's home Region from step 3 |
 | `Failed to create/update the stack` | Open CloudFormation > `holiday-helper` > **Events** and read the first `CREATE_FAILED` row |
 | App says model is throttled | Request more Bedrock quota for Amazon Ergo 1.0 in **Service Quotas** |
