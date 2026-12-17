@@ -12,8 +12,8 @@ subscription.
    [Getting started with IAM Identity Center](https://docs.aws.amazon.com/singlesignon/latest/userguide/getting-started.html)
    walks through it. Give the user administrator access: the workshop stack creates a server role,
    a network, a DynamoDB table and a Cognito user pool.
-3. Set a budget alert, for example $10:
-   [create a budget](https://docs.aws.amazon.com/cost-management/latest/userguide/budgets-create.html).
+3. Optional, and safe to skip: add a $10 spending alert if you want an email before your bill
+   grows. See [Optional: get an email if spending passes $10](DEPLOY.md#optional-get-an-email-if-spending-passes-10).
 
 ## 2. Check Git and the AWS CLI
 
@@ -73,7 +73,6 @@ day, on your laptop or phone.
 ## You are ready if
 
 - [ ] You can sign in as an IAM user with administrator access, not root
-- [ ] A budget alert is set
 - [ ] Amazon Ergo-1.0 replied to `hi` in your home Region
 - [ ] You can open the email address you will use for the stack
 - [ ] You have the presenter's container image URI, if the template default has not been published

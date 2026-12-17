@@ -100,6 +100,31 @@ aws cloudformation wait stack-delete-complete --stack-name holiday-helper --regi
 
 This deletes your gift lists too. It cannot be undone.
 
+## Optional: get an email if spending passes $10
+
+**You can skip this. It is not needed for the workshop.** The workshop costs about $1 to $3, and
+a new account's free credits usually cover it. Add an alert only if you want a warning before your
+bill grows, for example if you forget to delete the stack.
+
+Replace `you@example.com` with your email and `us-east-1` with your Region from step 3:
+
+```bash
+aws budgets create-budget --region us-east-1 --account-id "$(aws sts get-caller-identity --query Account --output text)" --budget '{"BudgetName":"holiday-helper-10-usd","BudgetLimit":{"Amount":"10","Unit":"USD"},"TimeUnit":"MONTHLY","BudgetType":"COST"}' --notifications-with-subscribers '[{"Notification":{"NotificationType":"ACTUAL","ComparisonOperator":"GREATER_THAN","Threshold":80,"ThresholdType":"PERCENTAGE"},"Subscribers":[{"SubscriptionType":"EMAIL","Address":"you@example.com"}]}]'
+```
+
+AWS emails you when this month's actual spend passes $8, which is 80% of $10. The alert only
+warns you. It does not stop or delete anything. The budget itself is free.
+
+On Windows PowerShell, or if you prefer the console, use
+[Create a budget](https://docs.aws.amazon.com/cost-management/latest/userguide/budgets-create.html)
+and pick the **Monthly cost budget** template.
+
+To remove the alert later:
+
+```bash
+aws budgets delete-budget --region us-east-1 --account-id "$(aws sts get-caller-identity --query Account --output text)" --budget-name holiday-helper-10-usd
+```
+
 ## If something fails
 
 | Message | Fix |
