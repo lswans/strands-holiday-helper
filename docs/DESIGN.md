@@ -88,6 +88,116 @@ too, but its lock belongs to each wrapper; the gift button and the chat share on
 tool takes the shopper's own lock.) For a question about one person it calls one specialist. For
 a request about everyone it calls each relevant specialist and combines the answers.
 
+### The Strands code
+
+These excerpts come from [`backend/coach/agents.py`](../backend/coach/agents.py), trimmed for
+reading. `...` marks removed lines.
+
+**1. Build the subagent once.** A `Shopper` wraps one Strands `Agent` for one person. Saved
+notes and history are loaded back in, so a restart gives the same agent.
+
+```python
+from strands import Agent, tool
+from strands.agent.conversation_manager import SlidingWindowConversationManager
+
+class Shopper:
+    def __init__(self, *, user_id, recipient, memory, model, web, checker, save):
+        self.recipient = recipient
+        self.notes = memory.notes if memory else ""
+        self.lock = asyncio.Lock()
+        ...
+        self.agent = Agent(
+            model=model,
+            name=f"gift-shopper-{recipient.id}",
+            system_prompt=recipient_prompt(recipient, self.notes),
+            tools=make_recipient_tools(recipient, self.ctx, web, checker, self._set_notes),
+            messages=list(memory.messages) if memory else [],
+            conversation_manager=SlidingWindowConversationManager(window_size=HISTORY_MESSAGES),
+            callback_handler=None,
+        )
+```
+
+**2. Let the subagent update its own system prompt.** `update_my_notes` is a tool the agent can
+call. It rewrites the notes block, and Strands uses the new prompt on the next model call.
+
+```python
+@tool
+def update_my_notes(notes: str) -> str:
+    """Replace your saved notes about this person. They become part of your instructions.
+    ...
+    """
+    ctx.log.add_tool("update_my_notes")
+    saved = on_notes(notes)          # Shopper._set_notes
+    return json.dumps({"ok": True, "notes": saved})
+
+# In Shopper:
+def _set_notes(self, notes: str) -> str:
+    self.notes = " ".join(notes.split())[:MAX_NOTES_CHARS]
+    self.agent.system_prompt = recipient_prompt(self.recipient, self.notes)
+    return self.notes
+```
+
+**3. Reuse it on every request.** Each request is one more turn in the same conversation. After
+the turn, the notes and a compact history are saved to the store.
+
+```python
+async def ask(self, prompt: str, integrations: list[Integration]) -> tuple[str, RunLog]:
+    async with self.lock:                      # one request per person at a time
+        ...
+        async for event in self.agent.stream_async(prompt):
+            if "result" in event:
+                final = str(event["result"]).strip()
+        await asyncio.to_thread(self._save, self.memory())
+        return final, log
+```
+
+`ShopperRegistry.get()` returns the live `Shopper` if one exists. Otherwise it builds one from
+saved memory:
+
+```python
+def get(self, user_id: str, recipient: Recipient) -> Shopper:
+    key = (user_id, recipient.id)
+    with self._lock:
+        shopper = self._shoppers.get(key)
+        if shopper is not None:
+            shopper.update_profile(recipient)  # keep history, refresh the facts
+            return shopper
+    memory = self._store.load_shopper(user_id, recipient.id)
+    shopper = Shopper(user_id=user_id, recipient=recipient, memory=memory,
+                      model=self._model_factory("chat"), ...)
+    ...
+```
+
+**4. Give the orchestrator one tool per subagent.** Each tool forwards the request to that
+person's long-lived `Shopper`.
+
+```python
+def shopper_tool(shopper: Shopper, integrations, log) -> Any:
+    recipient = shopper.recipient
+
+    @tool(name=recipient_tool_name(recipient.id), description=description)
+    async def ask_specialist(request: str) -> str:
+        text, run_log = await shopper.ask(request, integrations)
+        ...
+        return text or "No recommendations this time."
+
+    return ask_specialist
+
+
+def build_orchestrator(*, state, user_id, registry, model_factory, log, messages=None) -> Agent:
+    tools = [shopper_tool(registry.get(user_id, r), state.integrations, log)
+             for r in state.recipients]
+    tools.extend(make_registry_tools(RunContext(integrations=state.integrations, log=log)))
+    return Agent(
+        model=model_factory("chat"),
+        name="holiday-helper-orchestrator",
+        system_prompt=ORCHESTRATOR_PROMPT.format(roster=...),
+        tools=tools,
+        messages=messages or [],
+        callback_handler=None,
+    )
+```
+
 ## Dead product links
 
 Search indexes keep pages after a retailer removes the product. Before a result reaches an agent,
